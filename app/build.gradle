@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.wechatloginprobe'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'com.example.wechatloginprobe'
+        minSdk 24
+        targetSdk 35
+        versionCode 6
+        versionName '1.2.3'
+        buildConfigField 'String', 'WECHAT_APP_ID', '""'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.tencent.mm.opensdk:wechat-sdk-android:6.8.34'
+    implementation 'cn.sharesdk:ShareSDK:3.10.37@aar'
+    implementation 'cn.sharesdk:ShareSDK-Wechat:3.10.37@jar'
+    implementation 'cn.sharesdk:ShareSDK-Wechat-Core:3.10.37@jar'
+    implementation 'com.mob:MobCore:2026.1126.1658@aar'
+    implementation 'com.mob:MobGUI:2026.1126.1658@jar'
+    implementation 'com.mob:MobSupport:2026.1126.1658@jar'
+    implementation 'cn.fly:FlyCore:2026.1126.1658@aar'
+    implementation 'cn.fly:FlyIDS:2026.1126.1658@aar'
+}

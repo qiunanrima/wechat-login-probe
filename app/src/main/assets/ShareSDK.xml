@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShareSDK>
+    <Wechat Id="4" SortId="4" AppId="" AppSecret="" BypassApproval="false" Enable="true" />
+</ShareSDK>

@@ -1,0 +1,15 @@
+.gradle/
+.gradle-user-home/
+**/build/
+local.properties
+scratch/
+out/
+backups/
+publish/
+tools/cache/
+tools/signing/
+*.jks
+*.keystore
+*.apk
+.idea/
+*.iml

@@ -1,38 +1,64 @@
-# 微信登录测试 APK
+# 微信登录测试
 
-Java Android 微信登录测试应用，提供 ShareSDK 微信登录和独立二维码授权入口。
+Java Android 项目，包含 ShareSDK 微信登录、微信 OpenSDK 独立扫码、微信 token 换取和脱敏诊断。
 
 ## 下载
 
-- [下载 v1.2.2 诊断版 APK](https://github.com/qiunanrima/wechat-login-probe/releases/download/v1.2.2/WechatLoginProbe-v1.2.2-diagnostics.apk)
-- [查看 Release 与校验文件](https://github.com/qiunanrima/wechat-login-probe/releases/tag/v1.2.2)
+- [下载 v1.2.3 APK](https://github.com/qiunanrima/wechat-login-probe/releases/download/v1.2.3/WechatLoginProbe-v1.2.3.apk)
+- [Release 与校验文件](https://github.com/qiunanrima/wechat-login-probe/releases/tag/v1.2.3)
+
+## 源码结构
+
+```text
+app/src/main/                 Java 源码、界面资源和 Manifest
+app/build.gradle              Android 模块配置
+build.gradle                  Android Gradle 插件配置
+settings.gradle               模块与 Maven 仓库配置
+gradle/wrapper/                Gradle Wrapper
+tools/build-apk.ps1            Windows 独立构建脚本
+tools/test-login.ps1           离线设备测试脚本
+tools/tests/LoginSmoke.java    传输、界面、授权状态与诊断测试
+```
+
+## 构建
+
+需要 JDK 17、Android SDK Platform 35、Build Tools 35.0.0 和 PowerShell。已验证的构建路径为：
+
+```powershell
+.\tools\build-apk.ps1 -AndroidSdk $env:ANDROID_HOME -JavaHome $env:JAVA_HOME
+```
+
+也可将本项目导入 Android Studio；Gradle Wrapper 使用 8.9，Android Gradle Plugin 使用 8.7.3。本版实际发布包通过独立 PowerShell 脚本构建，未另行执行 Gradle 构建。
+
+脚本自动下载固定版本依赖，生成资源与 DEX、对齐并签名；输出位于 out 目录。本地首次构建会生成自己的调试签名，证书与 Release 的签名不同。请按当前 APK 显示的包名、证书配置微信开放平台，或使用自己的签名流程。
+
+先构建，再对连接的 Android 设备运行：
+
+```powershell
+.\tools\test-login.ps1 -Device emulator-5554
+```
+
+将设备 ID 替换为实际 adb 设备；测试脚本默认 SDK/JDK 路径在脚本顶部，需要与本机环境一致。离线测试使用假 HTTPS 连接，不发送真实应用凭据。
 
 ## 使用
 
-1. 安装 APK，填写自己的微信开放平台移动应用 AppID、AppSecret。
-2. 独立扫码入口不需要 Mob AppKey；后端地址留空时自动取得票据并生成扫码签名。
-3. 使用 ShareSDK 主登录时，另填自己的 Mob AppKey，阅读并勾选 SDK 隐私政策后开始登录。
-4. 扫码异常时可点击“检测扫码网络（不带凭据）”，再点击“复制扫码诊断”。诊断文本不包含凭据值。
+1. 安装后填写自己的微信开放平台移动应用 AppID、AppSecret；全新安装时输入为空。
+2. 独立扫码入口不需要 Mob AppKey。后端地址留空时，自动获取票据并生成扫码签名。
+3. ShareSDK 主登录另需自己的 Mob AppKey，并阅读、勾选 SDK 隐私政策。
+4. 扫码异常时运行“检测扫码网络（不带凭据）”，再点击“复制扫码诊断”。诊断不包含凭据值。
 
-全新安装时配置输入为空。扫码授权成功只表示微信授权阶段完成，后续 token 换证和业务登录需分别确认。
+扫码授权与微信 token 换取是两个阶段，应分别查看结果。可选后端使用 HTTPS /wechat/qr 和 /wechat/exchange 接口。
 
-## 版本信息
+## 版本与验证
 
-| 项目 | 值 |
-| --- | --- |
-| 版本 | 1.2.2 诊断版 / versionCode 5 |
-| 包名 | com.example.wechatloginprobe |
-| Android 最低版本 | API 24 |
-| targetSdk | 35 |
-| APK 原生库架构 | arm64-v8a |
-| ShareSDK | 3.10.37 |
-| 微信 OpenSDK | 6.8.34 |
-| 构建类型 | 调试签名测试包 |
+- 版本 1.2.3 / versionCode 6；包名 com.example.wechatloginprobe。
+- minSdk 24，targetSdk 35；附带原生库为 arm64-v8a。
+- ShareSDK 3.10.37，微信 OpenSDK 6.8.34。
+- 118 项离线检查通过，APK v2/v3 签名验证通过。
+- 微信授权、换证和资料显示只处理微信凭据。
 
-本版增加扫码阶段、耗时、脱敏 SDK 网络事件、无凭据连通性自检及诊断文本复制。114 项离线检查通过，APK v2/v3 签名验证通过。手机实测曾完成扫码授权，先前偶发 -2 的根因尚未确定。
-
-## SHA-256
+SHA-256：
 
 ```text
-1d40bae78a670b39f80b27da6865869676fef75165f619ce463eadae0c86d388  WechatLoginProbe-v1.2.2-diagnostics.apk
+3b578e188ea3ed0a5a21b56d852cde696a8d4319bc3bd4034d5fd814b57e69ac  WechatLoginProbe-v1.2.3.apk
 ```
