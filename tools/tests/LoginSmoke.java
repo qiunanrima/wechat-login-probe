@@ -101,8 +101,23 @@ public final class LoginSmoke extends Instrumentation {
                 "backend formatter preserves WeChat credentials");
         require(!described.contains("unexpected-extra-data"), "backend formatter ignores unrelated payload");
         require(WechatBackend.describeTokens(wechat).equals(described), "flat and wrapped WeChat responses agree");
-        require(WechatBackend.describeTokens(new org.json.JSONObject()).equals("微信凭据：服务端未返回"),
-                "missing WeChat payload has no unrelated credential section");
+        require(WechatBackend.describeTokens(new org.json.JSONObject()).equals("微信凭据：服务端未返回\n\n业务凭据：服务端未返回"),
+                "missing payload reports both credential sections");
+        org.json.JSONObject business = new org.json.JSONObject().put("uid", "fixture-uid")
+                .put("access_token", "fixture-app-access").put("refresh_token", "fixture-app-refresh");
+        String explicit = WechatBackend.describeTokens(new org.json.JSONObject().put("wechat", wechat).put("business", business));
+        require(explicit.contains("fixture-uid") && explicit.contains("fixture-app-access") && explicit.contains("fixture-app-refresh"),
+                "explicit business credentials retained");
+        require(WechatBackend.describeTokens(new org.json.JSONObject().put("wechat", wechat).put("provider", business)).equals(explicit),
+                "opaque provider key remains compatible without platform naming");
+        org.json.JSONObject aliases = new org.json.JSONObject().put("user_id", "fixture-user").put("token", "fixture-app-token");
+        String aliasDisplay = WechatBackend.describeTokens(new org.json.JSONObject().put("business", aliases));
+        require(aliasDisplay.contains("fixture-user") && aliasDisplay.contains("fixture-app-token"), "business field aliases supported");
+        require(WechatBackend.describeTokens(business).contains("fixture-app-access"), "root business credential payload supported");
+        String ambiguous = WechatBackend.describeTokens(new org.json.JSONObject().put("first", business).put("second", aliases));
+        require(!ambiguous.contains("fixture-app-access") && !ambiguous.contains("fixture-app-token"), "ambiguous provider payload is not guessed");
+        String preferred = WechatBackend.describeTokens(new org.json.JSONObject().put("business", business).put("other", aliases));
+        require(preferred.contains("fixture-app-access") && !preferred.contains("fixture-app-token"), "explicit business object wins over unrelated candidates");
         require(zeroed(fixture), "successful request clears copied secret");
         require(lastConnection.getURL().getHost().equals("api.weixin.qq.com"), "fixed official host");
         require(lastConnection.getURL().getPath().equals("/sns/oauth2/access_token"), "fixed token path");

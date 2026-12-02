@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 
 import javax.net.ssl.HttpsURLConnection;
 
@@ -97,7 +98,40 @@ public final class WechatBackend {
                 + "\n\n微信 access_token：\n" + value(wechat, "access_token")
                 + "\n\n微信 refresh_token：\n" + value(wechat, "refresh_token")
                 + "\nexpires_in：" + value(wechat, "expires_in");
-        return wx;
+        JSONObject business = businessCredentials(response, wechat);
+        String app = business == null ? "业务凭据：服务端未返回"
+                : "业务 uid：" + credentialValue(business, "uid", "user_id")
+                + "\n\n业务 access_token（后续请求字段 token）：\n" + credentialValue(business, "access_token", "token")
+                + "\n\n业务 refresh_token：\n" + value(business, "refresh_token");
+        return wx + "\n\n" + app;
+    }
+
+    private static JSONObject businessCredentials(JSONObject response, JSONObject wechat) {
+        JSONObject explicit = response.optJSONObject("business");
+        if (hasBusinessCredentials(explicit)) return explicit;
+        if (response != wechat && hasBusinessCredentials(response)) return response;
+        JSONObject match = null;
+        Iterator<String> names = response.keys();
+        while (names.hasNext()) {
+            JSONObject candidate = response.optJSONObject(names.next());
+            if (candidate == wechat || !hasBusinessCredentials(candidate)) continue;
+            if (match != null) return null;
+            match = candidate;
+        }
+        return match;
+    }
+
+    private static boolean hasBusinessCredentials(JSONObject json) {
+        return json != null && (hasValue(json, "uid") || hasValue(json, "user_id"))
+                && (hasValue(json, "access_token") || hasValue(json, "token"));
+    }
+
+    private static boolean hasValue(JSONObject json, String name) {
+        return !json.isNull(name) && !json.optString(name, "").isEmpty();
+    }
+
+    private static String credentialValue(JSONObject json, String primary, String fallback) {
+        return value(json, hasValue(json, primary) ? primary : fallback);
     }
 
     private static String value(JSONObject json, String name) {

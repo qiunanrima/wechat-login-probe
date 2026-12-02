@@ -75,7 +75,7 @@ public final class MainActivity extends Activity {
         content.setPadding(dp(24), dp(24), dp(24), dp(32));
         scroll.addView(content);
         content.addView(text("ShareSDK 微信登录", 28, true));
-        content.addView(text("ShareSDK 3.10.37 · Java · v1.2.3", 14, false));
+        content.addView(text("ShareSDK 3.10.37 · Java · v1.2.4", 14, false));
         LinearLayout login = card(content);
         login.addView(text("应用配置", 18, true));
         appIdInput = new EditText(this);
@@ -315,7 +315,7 @@ public final class MainActivity extends Activity {
     }
 
     private String qrDiagnosticReport() {
-        return "WechatLoginProbe v1.2.3 / OpenSDK 6.8.34\n"
+        return "WechatLoginProbe v1.2.4 / OpenSDK 6.8.34\n"
                 + (qr == null ? "扫码尚未初始化" : qr.diagnosticSummary())
                 + "\n\n" + SdkLogSilencer.diagnosticSummary()
                 + "\n\n" + QrNetworkDiagnostics.environment(this) + "\n\n" + lastNetworkCheck

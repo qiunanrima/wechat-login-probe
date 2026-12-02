@@ -4,8 +4,8 @@ Java Android 项目，包含 ShareSDK 微信登录、微信 OpenSDK 独立扫码
 
 ## 下载
 
-- [下载 v1.2.3 APK](https://github.com/qiunanrima/wechat-login-probe/releases/download/v1.2.3/WechatLoginProbe-v1.2.3.apk)
-- [Release 与校验文件](https://github.com/qiunanrima/wechat-login-probe/releases/tag/v1.2.3)
+- [下载 v1.2.4 APK](https://github.com/qiunanrima/wechat-login-probe/releases/download/v1.2.4/WechatLoginProbe-v1.2.4.apk)
+- [Release 与校验文件](https://github.com/qiunanrima/wechat-login-probe/releases/tag/v1.2.4)
 
 ## 源码结构
 
@@ -49,16 +49,14 @@ tools/tests/LoginSmoke.java    传输、界面、授权状态与诊断测试
 
 扫码授权与微信 token 换取是两个阶段，应分别查看结果。可选后端使用 HTTPS /wechat/qr 和 /wechat/exchange 接口。
 
+后端换证可同时返回 wechat 和 business 对象。业务凭据支持 uid/user_id、access_token/token、refresh_token；未使用 business 字段时，也兼容唯一一个含用户 ID 和 token 的顶层子对象，不依赖其容器名称。多个不明确候选对象不会被自动猜测，明确的 business 对象优先。
+
 ## 版本与验证
 
-- 版本 1.2.3 / versionCode 6；包名 com.example.wechatloginprobe。
+- 版本 1.2.4 / versionCode 7；包名 com.example.wechatloginprobe。
 - minSdk 24，targetSdk 35；附带原生库为 arm64-v8a。
 - ShareSDK 3.10.37，微信 OpenSDK 6.8.34。
-- 118 项离线检查通过，APK v2/v3 签名验证通过。
-- 微信授权、换证和资料显示只处理微信凭据。
+- 124 项离线检查通过，APK v2/v3 签名验证通过。
+- 保留微信直连换证、后端换证、手动换证入口以及通用业务凭据显示。
 
-SHA-256：
-
-```text
-3b578e188ea3ed0a5a21b56d852cde696a8d4319bc3bd4034d5fd814b57e69ac  WechatLoginProbe-v1.2.3.apk
-```
+SHA-256 校验值见 Release 附带的校验文件。

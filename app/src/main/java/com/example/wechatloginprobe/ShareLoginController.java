@@ -90,7 +90,7 @@ public final class ShareLoginController implements PlatformActionListener {
                     + "\n\nexpires_in（秒）：" + db.getExpiresIn()
                     + "\nunionid：" + optional(db.get("unionid"))
                     + "\n\n昵称：" + optional(db.getUserName())
-                    + "\n\n以上为微信授权凭据。";
+                    + "\n\n以上为微信授权凭据；业务凭据需通过后端换证返回。";
             finish("ShareSDK 微信授权、换证及资料获取完成。", text);
         } catch (Throwable error) {
             finish("ShareSDK 凭据读取失败：" + error.getClass().getSimpleName(), "尚未获取微信凭据");

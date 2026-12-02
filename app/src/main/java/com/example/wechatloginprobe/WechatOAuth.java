@@ -118,7 +118,7 @@ public final class WechatOAuth {
                     + "\n\nexpires_in（秒）：" + json.optLong("expires_in")
                     + "\nscope：" + json.optString("scope", "未返回")
                     + "\nunionid：" + json.optString("unionid", "未返回")
-                    + "\n\n以上为微信授权凭据。";
+                    + "\n\n以上为微信授权凭据；业务凭据需通过后端换证返回。";
         }
     }
 }
