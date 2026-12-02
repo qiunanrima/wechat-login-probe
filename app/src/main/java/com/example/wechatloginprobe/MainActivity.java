@@ -25,6 +25,7 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -75,7 +76,7 @@ public final class MainActivity extends Activity {
         content.setPadding(dp(24), dp(24), dp(24), dp(32));
         scroll.addView(content);
         content.addView(text("ShareSDK 微信登录", 28, true));
-        content.addView(text("ShareSDK 3.10.37 · Java · v1.2.4", 14, false));
+        content.addView(text("ShareSDK 3.10.37 · Java · v1.2.5", 14, false));
         LinearLayout login = card(content);
         login.addView(text("应用配置", 18, true));
         appIdInput = new EditText(this);
@@ -98,8 +99,7 @@ public final class MainActivity extends Activity {
         backend.addView(text("仅供下方独立扫码入口获取签名、换取授权码凭据；ShareSDK 主登录不使用此地址。", 14, false));
         backend.addView(button("保存服务地址", view -> {
             saveBackend();
-            AuthSession.setTokenDisplay("后端地址已保存；APK 内直接换证无需填写此地址。");
-            showResult();
+            Toast.makeText(this, "后端地址已保存。", Toast.LENGTH_SHORT).show();
         }));
         LinearLayout scan = card(content);
         scan.addView(text("独立扫码授权", 18, true));
@@ -145,11 +145,7 @@ public final class MainActivity extends Activity {
         tokenView.setSaveEnabled(false);
         tokenView.setTextIsSelectable(true);
         result.addView(tokenView);
-        result.addView(button("使用扫码授权码换取 token", view -> {
-            if (exchangeRunning) return;
-            AuthSession.allowRetry();
-            exchangeIfReady(true);
-        }));
+        result.addView(button("使用扫码授权码换取 token", view -> exchangeIfReady(true)));
         result.addView(button("清除结果", view -> {
             stopQr();
             network.execute(qrSigner::clear);
@@ -285,7 +281,8 @@ public final class MainActivity extends Activity {
     private void showResult() {
         AuthSession.Result result = AuthSession.result();
         String code = result.code.isEmpty() ? "" : "\n\n授权码 code：\n" + result.code
-                + "\n\n授权码和 token 仅保留在进程内存。";
+                + "\n\n配置齐全时会自动换证；同一授权码仅提交一次。"
+                + "\n授权码和 token 仅保留在进程内存。";
         resultView.setText(result.message + code);
         tokenView.setText(AuthSession.tokenDisplay());
     }
@@ -315,7 +312,7 @@ public final class MainActivity extends Activity {
     }
 
     private String qrDiagnosticReport() {
-        return "WechatLoginProbe v1.2.4 / OpenSDK 6.8.34\n"
+        return "WechatLoginProbe v1.2.5 / OpenSDK 6.8.34\n"
                 + (qr == null ? "扫码尚未初始化" : qr.diagnosticSummary())
                 + "\n\n" + SdkLogSilencer.diagnosticSummary()
                 + "\n\n" + QrNetworkDiagnostics.environment(this) + "\n\n" + lastNetworkCheck
@@ -440,8 +437,15 @@ public final class MainActivity extends Activity {
     }
 
     private void exchangeIfReady(boolean explicit) {
-        if (exchangeRunning) return;
+        if (exchangeRunning) {
+            if (explicit) Toast.makeText(this, "正在换证，请等待当前结果。", Toast.LENGTH_SHORT).show();
+            return;
+        }
         AuthSession.Result auth = AuthSession.result();
+        if (AuthSession.exchangeClaimed(auth.code)) {
+            if (explicit) Toast.makeText(this, "本次授权码已提交换证，已保留首次结果；需要重试时请重新扫码授权。", Toast.LENGTH_LONG).show();
+            return;
+        }
         String base = saveBackend();
         if (auth.code.isEmpty()) {
             if (explicit) exchangeMessage("请先完成微信授权并取得 code。");

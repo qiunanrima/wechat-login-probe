@@ -4,8 +4,8 @@ Java Android 项目，包含 ShareSDK 微信登录、微信 OpenSDK 独立扫码
 
 ## 下载
 
-- [下载 v1.2.4 APK](https://github.com/qiunanrima/wechat-login-probe/releases/download/v1.2.4/WechatLoginProbe-v1.2.4.apk)
-- [Release 与校验文件](https://github.com/qiunanrima/wechat-login-probe/releases/tag/v1.2.4)
+- [下载 v1.2.5 APK](https://github.com/qiunanrima/wechat-login-probe/releases/download/v1.2.5/WechatLoginProbe-v1.2.5.apk)
+- [Release 与校验文件](https://github.com/qiunanrima/wechat-login-probe/releases/tag/v1.2.5)
 
 ## 源码结构
 
@@ -51,12 +51,16 @@ tools/tests/LoginSmoke.java    传输、界面、授权状态与诊断测试
 
 后端换证可同时返回 wechat 和 business 对象。业务凭据支持 uid/user_id、access_token/token、refresh_token；未使用 business 字段时，也兼容唯一一个含用户 ID 和 token 的顶层子对象，不依赖其容器名称。多个不明确候选对象不会被自动猜测，明确的 business 对象优先。
 
+扫码完成且配置齐全时会自动换证。手动按钮用于尚未提交的授权码，不会再次提交同一次授权的 code；返回页面、改配置、保存后端地址也不会覆盖已有换证结果。输入校验失败尚未发出请求时，可补齐配置再提交；请求已经发出后，即使响应丢失也不会复用旧 code，需要重新扫码取得新的授权码。
+
+错误码分别提示：40163 为 code 已使用，42003 为 code 已过期，40029 为 code 无效。依据见[微信官方排错文档第 13 节](https://developers.weixin.qq.com/doc/oplatform/developers/troubleshooting/index.md)和[全局错误码](https://developers.weixin.qq.com/doc/oplatform/developers/errCode/index.md)。
+
 ## 版本与验证
 
-- 版本 1.2.4 / versionCode 7；包名 com.example.wechatloginprobe。
+- 版本 1.2.5 / versionCode 8；包名 com.example.wechatloginprobe。
 - minSdk 24，targetSdk 35；附带原生库为 arm64-v8a。
 - ShareSDK 3.10.37，微信 OpenSDK 6.8.34。
-- 124 项离线检查通过，APK v2/v3 签名验证通过。
+- 142 项离线检查通过，覆盖一次性 code 防重、首次结果保留、生命周期回调及输入校验；APK v2/v3 签名验证通过。
 - 保留微信直连换证、后端换证、手动换证入口以及通用业务凭据显示。
 
 SHA-256 校验值见 Release 附带的校验文件。

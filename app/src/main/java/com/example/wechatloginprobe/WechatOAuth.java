@@ -64,9 +64,14 @@ public final class WechatOAuth {
     static Reply decode(String body) {
         try {
             JSONObject json = new JSONObject(body);
-            if (json.optLong("errcode", 0) != 0) {
-                return Reply.error("微信拒绝换证，errcode=" + json.optLong("errcode")
-                        + "。请核对应用配置；已使用或过期的 code 需要重新授权。");
+            long errorCode = json.optLong("errcode", 0);
+            if (errorCode != 0) {
+                String prefix = "微信拒绝换证，errcode=" + errorCode;
+                if (errorCode == 40163) return Reply.error(prefix
+                        + "：授权码已被使用，不能再次换证。请查看首次换证结果；若没有 token，请重新扫码授权。");
+                if (errorCode == 42003) return Reply.error(prefix + "：授权码已过期，请重新扫码授权。");
+                if (errorCode == 40029) return Reply.error(prefix + "：授权码无效，请重新授权并核对 AppID。");
+                return Reply.error(prefix + "。请核对应用配置或重新授权。");
             }
             if (!hasText(json, "access_token") || !hasText(json, "openid")
                     || json.optLong("expires_in", 0) <= 0) {

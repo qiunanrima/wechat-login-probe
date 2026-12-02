@@ -91,7 +91,7 @@ $unsigned = Join-Path $work 'unsigned.apk'
 $resourceDirs += (Join-Path $projectRoot 'app\src\main\res')
 $linkArguments = @('link','-o',$unsigned,'-I',$androidJar,
     '--manifest',$manifestTarget,'--java',$generated,'--min-sdk-version','24',
-    '--target-sdk-version','35','--version-code','7','--version-name','1.2.4',
+    '--target-sdk-version','35','--version-code','8','--version-name','1.2.5',
     '--auto-add-overlay','--extra-packages','cn.sharesdk:com.mob.commons:cn.fly.verify:cn.fly.coremcl',
     '-A',(Join-Path $projectRoot 'app\src\main\assets'))
 for ($index = 0; $index -lt $resourceDirs.Count; $index++) {

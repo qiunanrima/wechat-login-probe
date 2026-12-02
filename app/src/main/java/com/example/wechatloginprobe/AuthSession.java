@@ -84,8 +84,8 @@ public final class AuthSession {
         return true;
     }
 
-    public static synchronized void allowRetry() {
-        claimedCode = "";
+    public static synchronized boolean exchangeClaimed(String code) {
+        return code != null && !code.isEmpty() && code.equals(claimedCode);
     }
 
     private static synchronized void resetTokens() {

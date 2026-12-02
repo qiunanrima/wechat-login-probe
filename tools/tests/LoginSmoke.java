@@ -73,6 +73,7 @@ public final class LoginSmoke extends Instrumentation {
             checkQrSigning();
             checkQrDiagnostics();
             checkShareSdk();
+            checkExchangeOnce();
             checkUi();
             result.putString("status", "PASS");
             result.putInt("checks", checks);
@@ -126,6 +127,9 @@ public final class LoginSmoke extends Instrumentation {
         require(!lastConnection.getUseCaches(), "response cache disabled");
         require(lastConnection.disconnected, "connection closed");
 
+        require(WechatOAuth.decode("{\"errcode\":40163}").error.contains("已被使用"), "used code has specific guidance");
+        require(WechatOAuth.decode("{\"errcode\":42003}").error.contains("已过期"), "expired code is distinct from used code");
+        require(WechatOAuth.decode("{\"errcode\":40029}").error.contains("无效"), "invalid code has specific guidance");
         responseBody = "{\"errcode\":40029,\"errmsg\":\"fixture-sensitive-error\"}";
         WechatOAuth.Reply denied = WechatOAuth.exchange("wx0000000000000000", fixtureSecret(), "fixture");
         require(!denied.ok() && denied.error.contains("40029"), "OAuth error code");
@@ -374,6 +378,24 @@ public final class LoginSmoke extends Instrumentation {
         }
     }
 
+    private void checkExchangeOnce() {
+        android.content.Context context = getTargetContext();
+        AuthSession.clear(context);
+        AuthSession.saveAppId(context, "wx0000000000000000");
+        AuthSession.authorized(context, "fixture-once", "fixture-state", "qr");
+        AuthSession.Result first = AuthSession.result();
+        require(!AuthSession.exchangeClaimed(first.code), "new code has not been submitted");
+        require(AuthSession.claimExchange(first.code) && !AuthSession.claimExchange(first.code), "same code can only be claimed once");
+        require(AuthSession.completeExchange(first, "fixture-first-result"), "first exchange result accepted");
+        require(AuthSession.exchangeClaimed(first.code) && AuthSession.tokenDisplay().equals("fixture-first-result"), "completed code remains claimed");
+        AuthSession.begin(context);
+        AuthSession.authorized(context, "fixture-new-code", "fixture-new-state", "qr");
+        require(AuthSession.claimExchange(AuthSession.result().code), "new authorization can exchange again");
+        require(!AuthSession.completeExchange(first, "fixture-stale-result")
+                && !AuthSession.tokenDisplay().contains("fixture-stale-result"), "old request cannot overwrite new authorization");
+        AuthSession.clear(context);
+    }
+
     private void checkUi() {
         AuthSession.clear(getTargetContext());
         AuthSession.saveAppId(getTargetContext(), "");
@@ -434,6 +456,7 @@ public final class LoginSmoke extends Instrumentation {
             AuthSession.authorized(activity, "fixture-code", "fixture-state", "qr");
             exchange.performClick();
             require(AuthSession.tokenDisplay().contains("AppSecret"), "empty secret UI guard");
+            require(!AuthSession.exchangeClaimed(AuthSession.result().code), "validation failure does not consume authorization code");
             secret.setText(new String(fixtureSecret()));
             try {
                 java.lang.reflect.Method diagnostic = MainActivity.class.getDeclaredMethod("qrDiagnosticReport");
@@ -443,6 +466,31 @@ public final class LoginSmoke extends Instrumentation {
                         && !report.contains("wx0000000000000000"), "copy report excludes live input and AuthSession credentials");
             } catch (ReflectiveOperationException error) { throw new AssertionError("diagnostic report invocation"); }
             checkQrCallbacks(activity);
+            require(AuthSession.claimExchange(AuthSession.result().code), "UI fixture claims code once");
+            AuthSession.completeExchange(AuthSession.result(), "fixture-retained-success");
+            secret.getText().clear();
+            exchange.performClick();
+            require(AuthSession.tokenDisplay().equals("fixture-retained-success"), "manual retry with cleared secret preserves first result");
+            appId.setText("wx1111111111111111");
+            exchange.performClick();
+            require(AuthSession.tokenDisplay().equals("fixture-retained-success"), "changed AppID cannot overwrite completed exchange");
+            direct.setChecked(false);
+            exchange.performClick();
+            require(AuthSession.tokenDisplay().equals("fixture-retained-success"), "changed exchange mode cannot resubmit completed code");
+            findButton(root, "保存服务地址").performClick();
+            require(AuthSession.tokenDisplay().equals("fixture-retained-success"), "saving backend does not overwrite first result");
+            callActivityOnResume(activity);
+            require(AuthSession.tokenDisplay().equals("fixture-retained-success"), "resume cannot repeat completed exchange");
+            try {
+                java.lang.reflect.Method newIntent = MainActivity.class.getDeclaredMethod("onNewIntent", Intent.class);
+                newIntent.setAccessible(true);
+                newIntent.invoke(activity, new Intent(activity, MainActivity.class));
+            } catch (ReflectiveOperationException error) { throw new AssertionError("new intent guard invocation"); }
+            require(AuthSession.tokenDisplay().equals("fixture-retained-success"), "new intent cannot repeat completed exchange");
+            require(containsText(root, "fixture-retained-success"), "first exchange result remains visible");
+            appId.setText("wx0000000000000000");
+            direct.setChecked(true);
+            secret.setText(new String(fixtureSecret()));
             Bundle bundle = new Bundle();
             callActivityOnSaveInstanceState(activity, bundle);
             saved.set(bundle);
